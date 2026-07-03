@@ -1,0 +1,47 @@
+[
+  {
+    "lesson_id": "mem_001",
+    "lesson_text": "NCCL timeout increases mask root causes. Always verify network topology and checkpoint sync timing before extending timeout values.",
+    "category": "operational",
+    "confidence_score": 0.92,
+    "source_scenario": "distributed_training_nccl_failure",
+    "timestamp": "2026-06-10T14:00:00Z",
+    "session_age": 0
+  },
+  {
+    "lesson_id": "mem_002",
+    "lesson_text": "Afternoon latency spikes (14:00-16:00 UTC) correlate with cross-region traffic on Alibaba Cloud OSS. Schedule checkpoint syncs outside this window.",
+    "category": "operational",
+    "confidence_score": 0.88,
+    "source_scenario": "oss_checkpoint_sync_delay",
+    "timestamp": "2026-06-12T09:30:00Z",
+    "session_age": 0
+  },
+  {
+    "lesson_id": "mem_003",
+    "lesson_text": "Kubernetes GPU node autoscaling fails when custom resource definitions (CRDs) for GPU operators are not synced across clusters. Verify CRD consistency before debugging autoscaler logic.",
+    "category": "architectural",
+    "confidence_score": 0.85,
+    "source_scenario": "k8s_gpu_autoscaling_failure",
+    "timestamp": "2026-06-15T11:00:00Z",
+    "session_age": 0
+  },
+  {
+    "lesson_id": "mem_004",
+    "lesson_text": "Model drift false positives after data refresh often indicate schema drift in upstream feature stores, not model degradation. Check feature distributions before retraining.",
+    "category": "operational",
+    "confidence_score": 0.90,
+    "source_scenario": "feature_store_schema_drift",
+    "timestamp": "2026-06-18T16:45:00Z",
+    "session_age": 0
+  },
+  {
+    "lesson_id": "mem_005",
+    "lesson_text": "Power budget constraints (15kW/rack) are frequently violated during distributed training peak load. Profile GPU power draw per epoch, not just average.",
+    "category": "performance",
+    "confidence_score": 0.87,
+    "source_scenario": "rack_power_budget_exceeded",
+    "timestamp": "2026-06-20T08:15:00Z",
+    "session_age": 0
+  }
+]

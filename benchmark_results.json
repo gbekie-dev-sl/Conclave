@@ -1,0 +1,26 @@
+[
+  {
+    "scenario": "multi_domain",
+    "single_latency": 36.34,
+    "swarm_latency": 93.89,
+    "single_quality": 0.98,
+    "swarm_quality": 0.98,
+    "routing": true
+  },
+  {
+    "scenario": "infra_only",
+    "single_latency": 38.77,
+    "swarm_latency": 96.18,
+    "single_quality": 0.98,
+    "swarm_quality": 0.95,
+    "routing": true
+  },
+  {
+    "scenario": "ml_only",
+    "single_latency": 27.56,
+    "swarm_latency": 73.14,
+    "single_quality": 0.95,
+    "swarm_quality": 0.98,
+    "routing": true
+  }
+]

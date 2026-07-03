@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.git/
+session_memory_archive.json
+session_memory_index.npy
+session_memory.json
+results.json

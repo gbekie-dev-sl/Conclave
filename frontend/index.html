@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conclave - by Mohira</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#0b1f16;
+  --ground-deep:#081712;
+  --panel:#0f2a1e;
+  --panel-raised:#123322;
+  --border:#25493a;
+  --border-soft:#1a3628;
+  --gold:#c9a227;
+  --gold-bright:#e0bc4a;
+  --gold-dim:#8a7025;
+  --parchment:#ece6d3;
+  --parchment-dim:#a8ad9c;
+  --muted:#6f8478;
+  --risk:#c9714a;
+  --system1:#d4af37;
+  --system2:#7fa88f;
+  --system3:#c9a227;
+  --danger:#c85c4a;
+  --serif:'Cormorant Garamond', Georgia, serif;
+  --sans:'Inter', -apple-system, sans-serif;
+  --r-sm:6px;--r-md:10px;--r-lg:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(201,162,39,0.06), transparent 60%),
+    var(--ground);
+  color:var(--parchment);
+  font-family:var(--sans);
+  overflow:hidden;
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+}
+.shell{display:flex;height:100vh;width:100vw}
+.sidebar{
+  width:248px;flex:0 0 248px;
+  background:var(--ground-deep);
+  border-right:1px solid var(--border-soft);
+  display:flex;flex-direction:column;
+  padding:20px 14px;
+  transition:width .25s ease, flex-basis .25s ease;
+}
+.sidebar.collapsed{width:64px;flex-basis:64px;padding:20px 10px}
+.sidebar.collapsed .side-label,
+.sidebar.collapsed .brand-text,
+.sidebar.collapsed .side-section-title{display:none}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 22px;cursor:pointer}
+.brand-mark{width:26px;height:26px;flex:0 0 26px}
+.brand-text{font-family:var(--serif);font-size:19px;letter-spacing:1.5px;color:var(--gold-bright);font-weight:500;white-space:nowrap}
+.side-toggle{
+  position:absolute;top:18px;left:234px;
+  width:22px;height:22px;border-radius:50%;
+  background:var(--panel);border:1px solid var(--border);
+  color:var(--muted);font-size:11px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:left .25s ease;z-index:10;
+}
+.sidebar.collapsed ~ .side-toggle{left:50px}
+.side-new{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;margin-bottom:18px;
+  border:1px solid var(--gold-dim);border-radius:var(--r-md);
+  color:var(--gold-bright);font-size:13.5px;font-weight:500;
+  cursor:pointer;background:rgba(201,162,39,0.06);
+  transition:background .15s;
+}
+.side-new:hover{background:rgba(201,162,39,0.12)}
+.side-new svg{flex:0 0 16px}
+.side-section-title{
+  font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--muted);padding:14px 12px 6px;
+}
+.side-item{
+  display:flex;align-items:center;gap:11px;
+  padding:9px 12px;border-radius:var(--r-sm);
+  font-size:13.5px;color:var(--parchment-dim);
+  cursor:pointer;transition:background .15s,color .15s;
+  white-space:nowrap;overflow:hidden;
+}
+.side-item:hover{background:var(--panel);color:var(--parchment)}
+.side-item.active{background:var(--panel-raised);color:var(--gold-bright)}
+.side-item svg{flex:0 0 16px;opacity:.85}
+.side-spacer{flex:1}
+.side-footer{
+  border-top:1px solid var(--border-soft);
+  padding-top:12px;margin-top:8px;
+  font-size:11.5px;color:var(--muted);
+  display:flex;align-items:center;gap:8px;padding-left:12px;
+}
+.side-footer .dot{width:6px;height:6px;border-radius:50%;background:var(--system2)}
+.side-footer .dot.live{background:var(--gold-bright);box-shadow:0 0 12px rgba(224,188,74,.65)}
+.main{flex:1;position:relative;display:flex;flex-direction:column;overflow:hidden}
+.hero{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:40px;text-align:center;
+  transition:opacity .35s ease;
+}
+.hero-emblem{width:96px;height:96px;margin-bottom:22px;opacity:.95}
+.hero-title{font-family:var(--serif);font-size:44px;letter-spacing:5px;color:var(--gold-bright);font-weight:500}
+.hero-sub{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--parchment-dim);margin-top:2px}
+.hero-desc{font-size:13.5px;color:var(--muted);margin-top:18px;max-width:420px;line-height:1.6}
+.composer{
+  width:100%;max-width:640px;margin-top:36px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:6px 8px 6px 20px;
+  display:flex;align-items:flex-end;gap:10px;
+  box-shadow:0 12px 40px rgba(0,0,0,0.35);
+}
+.composer textarea{
+  flex:1;background:transparent;border:none;outline:none;resize:none;
+  color:var(--parchment);font-family:var(--sans);font-size:14.5px;
+  line-height:1.5;padding:12px 0;max-height:160px;
+}
+.composer textarea::placeholder{color:var(--muted)}
+.composer-actions{display:flex;align-items:center;gap:6px;padding-bottom:6px}
+.icon-btn{
+  width:34px;height:34px;border-radius:50%;border:1px solid var(--border);
+  background:var(--panel-raised);color:var(--parchment-dim);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:border-color .15s, color .15s;
+}
+.icon-btn:hover{border-color:var(--gold-dim);color:var(--gold-bright)}
+.send-btn{
+  width:34px;height:34px;border-radius:50%;border:none;
+  background:var(--gold);color:var(--ground-deep);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:background .15s;
+}
+.send-btn:hover{background:var(--gold-bright)}
+.send-btn:disabled{background:var(--border);color:var(--muted);cursor:not-allowed}
+.quickfill{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+.chip{
+  font-size:12px;padding:6px 13px;border-radius:20px;
+  border:1px solid var(--border);color:var(--muted);
+  cursor:pointer;transition:all .15s;background:transparent;
+}
+.chip:hover{border-color:var(--gold-dim);color:var(--gold-bright)}
+.demo-toggle{display:flex;align-items:center;gap:7px;margin-top:14px;color:var(--muted);font-size:12px}
+.demo-toggle input{accent-color:var(--gold)}
+.workspace{display:none;flex:1;overflow:hidden;position:relative}
+.workspace.live{display:flex}
+.hero.hidden{display:none}
+.feed-col{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.feed-header{
+  padding:16px 28px;border-bottom:1px solid var(--border-soft);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.feed-header-title{font-family:var(--serif);font-size:17px;color:var(--parchment);font-weight:500}
+.feed-header-meta{font-size:11.5px;color:var(--muted)}
+.feed{flex:1;overflow-y:auto;padding:24px 28px 12px}
+.feed::-webkit-scrollbar{width:7px}
+.feed::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.msg{max-width:760px;margin:0 auto 18px;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg-user{display:flex;justify-content:flex-end;margin-bottom:22px}
+.msg-user-bubble{
+  background:var(--panel-raised);border:1px solid var(--border);
+  border-radius:14px 14px 2px 14px;padding:12px 16px;
+  font-size:14px;color:var(--parchment);max-width:560px;
+}
+.agent-line{display:flex;gap:12px;align-items:flex-start}
+.agent-badge{
+  flex:0 0 30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:13px;font-weight:600;
+  border:1px solid var(--border);background:var(--panel);
+  color:var(--parchment-dim);margin-top:2px;
+}
+.agent-badge.mg{background:var(--gold);color:var(--ground-deep);border-color:var(--gold)}
+.agent-body{flex:1;min-width:0}
+.agent-name{font-size:12.5px;font-weight:600;color:var(--gold-bright);margin-bottom:3px;display:flex;align-items:center;gap:7px}
+.agent-name .tier-tag{
+  font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);
+  border:1px solid var(--border-soft);border-radius:4px;padding:1px 5px;font-weight:500;
+}
+.agent-text{font-size:14px;line-height:1.65;color:var(--parchment-dim);white-space:pre-wrap}
+.agent-text.thinking::after{
+  content:'';display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--gold-dim);margin-left:4px;animation:pulse 1.1s infinite;
+}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+.artifact-chip{
+  display:inline-flex;align-items:center;gap:8px;margin-top:10px;margin-right:8px;
+  padding:8px 13px;border:1px solid var(--border);border-radius:var(--r-sm);
+  background:var(--panel);cursor:pointer;font-size:12.5px;color:var(--parchment-dim);
+  transition:border-color .15s;
+}
+.artifact-chip:hover{border-color:var(--gold-dim);color:var(--gold-bright)}
+.clarify-card{
+  margin-top:10px;padding:14px 16px;border:1px solid var(--gold-dim);
+  border-radius:var(--r-md);background:rgba(201,162,39,0.05);
+}
+.clarify-q{font-size:13.5px;color:var(--parchment);margin-bottom:10px}
+.clarify-opts{display:flex;flex-wrap:wrap;gap:8px}
+.clarify-opt{
+  font-size:12.5px;padding:7px 13px;border-radius:8px;
+  border:1px solid var(--border);color:var(--parchment-dim);
+  cursor:pointer;background:var(--panel-raised);transition:all .15s;
+}
+.clarify-opt:hover{border-color:var(--gold);color:var(--gold-bright)}
+.clarify-type{display:flex;gap:8px;margin-top:10px}
+.clarify-type input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--border);border-radius:8px;color:var(--parchment);padding:7px 9px}
+.clarify-type button{border:1px solid var(--gold-dim);background:rgba(201,162,39,.12);color:var(--gold-bright);border-radius:8px;padding:0 12px;cursor:pointer}
+.composer-dock{padding:14px 28px 20px;border-top:1px solid var(--border-soft)}
+.composer-dock .composer{max-width:760px;margin:0 auto}
+.ring-toggle{
+  position:absolute;top:16px;right:24px;z-index:5;
+  display:flex;align-items:center;gap:8px;
+  padding:8px 14px;border-radius:20px;
+  background:var(--panel);border:1px solid var(--border);
+  cursor:pointer;font-size:12px;color:var(--parchment-dim);
+  transition:border-color .15s;
+}
+.ring-toggle:hover{border-color:var(--gold-dim)}
+.ring-toggle .live-dot{width:7px;height:7px;border-radius:50%;background:var(--system2);animation:pulse 1.4s infinite}
+.ring-panel{
+  position:absolute;top:58px;right:24px;z-index:6;
+  width:300px;background:var(--ground-deep);
+  border:1px solid var(--border);border-radius:var(--r-lg);
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);
+  padding:18px;display:none;
+}
+.ring-panel.open{display:block}
+.ring-panel-title{font-family:var(--serif);font-size:14.5px;color:var(--gold-bright);margin-bottom:12px;text-align:center}
+.ring-stage{position:relative;width:264px;height:264px;margin:0 auto}
+svg.ring-lines{position:absolute;inset:0;width:100%;height:100%}
+svg.ring-lines line{stroke:var(--gold);stroke-width:1.4;opacity:.6}
+.ring-node{
+  position:absolute;width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:8.5px;font-weight:600;text-align:center;
+  border:1px solid var(--border);background:var(--panel);
+  color:var(--muted);transform:translate(-50%,-50%);
+  transition:all .3s ease;line-height:1.1;padding:2px;
+}
+.ring-node.active{
+  border-color:var(--gold);background:rgba(201,162,39,0.18);
+  color:var(--parchment);box-shadow:0 0 16px rgba(201,162,39,.4);
+  transform:translate(-50%,-50%) scale(1.15);
+}
+.ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px}
+.ring-legend{display:flex;gap:12px;justify-content:center;margin-top:14px;font-size:10px;color:var(--muted)}
+.ring-legend span{display:flex;align-items:center;gap:5px}
+.ring-legend .sw{width:8px;height:8px;border-radius:50%}
+.artifacts-panel{
+  position:absolute;top:0;right:0;bottom:0;width:440px;
+  background:var(--ground-deep);border-left:1px solid var(--border);
+  transform:translateX(100%);transition:transform .3s ease;
+  z-index:8;display:flex;flex-direction:column;
+}
+.artifacts-panel.open{transform:translateX(0)}
+.art-header{
+  padding:16px 20px;border-bottom:1px solid var(--border-soft);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.art-title{font-family:var(--serif);font-size:15.5px;color:var(--parchment)}
+.art-close{cursor:pointer;color:var(--muted);font-size:18px;line-height:1}
+.art-close:hover{color:var(--parchment)}
+.art-body{flex:1;overflow-y:auto;padding:18px 20px}
+.art-body pre{
+  background:var(--panel);border:1px solid var(--border-soft);
+  border-radius:var(--r-sm);padding:14px;font-size:12px;
+  font-family:'SF Mono',Consolas,monospace;color:var(--parchment-dim);
+  overflow-x:auto;line-height:1.6;white-space:pre-wrap;
+}
+.art-owner{
+  display:inline-block;font-size:11px;color:var(--gold-bright);
+  border:1px solid var(--gold-dim);border-radius:5px;padding:2px 8px;
+  margin-bottom:12px;
+}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:7;display:none}
+.scrim.open{display:block}
+button:focus-visible, .side-item:focus-visible, .chip:focus-visible,
+.clarify-opt:focus-visible, .artifact-chip:focus-visible{
+  outline:2px solid var(--gold);outline-offset:2px;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand" id="brandHome">
+      <svg class="brand-mark" viewBox="0 0 100 100" fill="none">
+        <g stroke="#c9a227" stroke-width="2.2">
+          <path d="M50 8 C55 25 60 30 78 32 C60 34 55 45 50 50 C45 45 40 34 22 32 C40 30 45 25 50 8Z"/>
+          <path d="M50 50 C55 67 60 72 78 74 C60 76 55 87 50 92 C45 87 40 76 22 74 C40 72 45 67 50 50Z"/>
+          <path d="M8 50 C25 45 30 40 32 22 C34 40 45 45 50 50 C45 55 34 60 32 78 C30 60 25 55 8 50Z"/>
+        </g>
+        <circle cx="50" cy="50" r="6" fill="#c9a227"/>
+      </svg>
+      <span class="brand-text">CONCLAVE</span>
+    </div>
+    <div class="side-new" id="newTaskBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      <span class="side-label">New Task</span>
+    </div>
+    <div class="side-section-title">Workspace</div>
+    <div class="side-item active" data-view="chat">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <span class="side-label">Conversation</span>
+    </div>
+    <div class="side-item" data-view="artifacts">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M13 2v7h7"/></svg>
+      <span class="side-label">Artifacts</span>
+    </div>
+    <div class="side-item" data-view="ring">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/></svg>
+      <span class="side-label">Council Ring</span>
+    </div>
+    <div class="side-section-title">Library</div>
+    <div class="side-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg><span class="side-label">Projects</span></div>
+    <div class="side-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span class="side-label">History</span></div>
+    <div class="side-spacer"></div>
+    <div class="side-footer"><span class="dot" id="liveDot"></span><span class="side-label" id="statusLabel">Idle</span></div>
+  </aside>
+  <div class="side-toggle" id="sideToggle">&lt;</div>
+  <main class="main">
+    <section class="hero" id="hero">
+      <svg class="hero-emblem" viewBox="0 0 100 100" fill="none">
+        <g stroke="#c9a227" stroke-width="1.8">
+          <path d="M50 8 C55 25 60 30 78 32 C60 34 55 45 50 50 C45 45 40 34 22 32 C40 30 45 25 50 8Z"/>
+          <path d="M50 50 C55 67 60 72 78 74 C60 76 55 87 50 92 C45 87 40 76 22 74 C40 72 45 67 50 50Z"/>
+          <path d="M8 50 C25 45 30 40 32 22 C34 40 45 45 50 50 C45 55 34 60 32 78 C30 60 25 55 8 50Z"/>
+          <path d="M92 50 C75 45 70 40 68 22 C66 40 55 45 50 50 C55 55 66 60 68 78 C70 60 75 55 92 50Z"/>
+        </g>
+        <circle cx="50" cy="50" r="7" fill="#c9a227"/>
+      </svg>
+      <div class="hero-title">CONCLAVE</div>
+      <div class="hero-sub">by Mohira</div>
+      <div class="hero-desc">A council of specialist agents, convened by Major General, deliberating on your deployment problem until every risk, cost, and root cause has been named.</div>
+      <div class="composer">
+        <textarea id="taskInput" rows="1" placeholder="Describe your deployment issue..."></textarea>
+        <div class="composer-actions">
+          <div class="icon-btn" title="Attach file">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+          </div>
+          <button class="send-btn" id="sendBtn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+      <label class="demo-toggle"><input id="demoMode" type="checkbox" checked> Demo mode</label>
+      <div class="quickfill">
+        <button class="chip" data-fill="multi_domain">Multi-domain training failure</button>
+        <button class="chip" data-fill="infra_only">Infra-only scaling issue</button>
+        <button class="chip" data-fill="ml_only">ML-only drift issue</button>
+        <button class="chip" data-fill="ui_bug">UI/API bug</button>
+      </div>
+    </section>
+    <section class="workspace" id="workspace">
+      <div class="feed-col">
+        <div class="feed-header">
+          <div>
+            <div class="feed-header-title" id="sessionTitle">Council session</div>
+            <div class="feed-header-meta" id="sessionMeta">Waiting for Major General</div>
+          </div>
+        </div>
+        <div class="feed" id="feed"></div>
+        <div class="composer-dock">
+          <div class="composer">
+            <textarea id="taskInputLive" rows="1" placeholder="Add detail, or start a follow-up task..."></textarea>
+            <div class="composer-actions">
+              <button class="send-btn" id="sendBtnLive">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ring-toggle" id="ringToggle">
+        <span class="live-dot"></span>
+        <span id="ringToggleLabel">Council idle</span>
+      </div>
+      <div class="ring-panel" id="ringPanel">
+        <div class="ring-panel-title">Council Ring</div>
+        <div class="ring-stage">
+          <svg class="ring-lines" id="ringLines" viewBox="0 0 264 264"></svg>
+          <div id="ringNodes"></div>
+          <div class="ring-center">
+            <svg viewBox="0 0 100 100" fill="none">
+              <g stroke="#c9a227" stroke-width="2.4">
+                <path d="M50 8 C55 25 60 30 78 32 C60 34 55 45 50 50 C45 45 40 34 22 32 C40 30 45 25 50 8Z"/>
+                <path d="M50 50 C55 67 60 72 78 74 C60 76 55 87 50 92 C45 87 40 76 22 74 C40 72 45 67 50 50Z"/>
+                <path d="M8 50 C25 45 30 40 32 22 C34 40 45 45 50 50 C45 55 34 60 32 78 C30 60 25 55 8 50Z"/>
+                <path d="M92 50 C75 45 70 40 68 22 C66 40 55 45 50 50 C55 55 66 60 68 78 C70 60 75 55 92 50Z"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="ring-legend">
+          <span><span class="sw" style="background:var(--system1)"></span>System 1</span>
+          <span><span class="sw" style="background:var(--system2)"></span>System 2</span>
+          <span><span class="sw" style="background:var(--system3)"></span>System 3</span>
+        </div>
+      </div>
+      <div class="scrim" id="scrim"></div>
+      <div class="artifacts-panel" id="artifactsPanel">
+        <div class="art-header">
+          <div class="art-title" id="artTitle">Artifact</div>
+          <div class="art-close" id="artClose">x</div>
+        </div>
+        <div class="art-body" id="artBody"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+const AGENTS = [
+  {id:'triage', label:'Triage', name:'Triage', tier:'System 1', key:'T', angle:0, radius:118},
+  {id:'task_router', label:'Router', name:'Task Router', tier:'System 1.5', key:'R', angle:340, radius:70},
+  {id:'ml_engineer', label:'ML Eng', name:'ML Engineering Specialist', tier:'System 2', key:'ML', angle:26, radius:118},
+  {id:'data_scientist', label:'Data Sci', name:'Data Scientist', tier:'System 2', key:'D', angle:52, radius:118},
+  {id:'loop_engineer', label:'Loop Eng', name:'Loop Engineer', tier:'System 2', key:'L', angle:78, radius:118},
+  {id:'performance_profiler', label:'Perf', name:'Performance Profiler', tier:'System 2', key:'P', angle:104, radius:118},
+  {id:'capacity_planner', label:'Capacity', name:'Capacity Planner', tier:'System 2', key:'C', angle:130, radius:118},
+  {id:'software_engineer', label:'SW Eng', name:'Software Engineer', tier:'System 2', key:'SW', angle:156, radius:118},
+  {id:'arbitrator', label:'Arbiter', name:'Consensus Arbitrator', tier:'System 2', key:'A', angle:180, radius:82},
+  {id:'risk_analyst', label:'Risk', name:'Risk / Security Analyst', tier:'System 2', key:'R', angle:204, radius:118},
+  {id:'cost_analyst', label:'Cost', name:'Cost / Budget Analyst', tier:'System 2', key:'$', angle:230, radius:118},
+  {id:'infrastructure_analyst', label:'Infra', name:'Infrastructure Analyst', tier:'System 2', key:'I', angle:282, radius:118},
+  {id:'deployment_engineer', label:'Deploy', name:'Deployment Engineer', tier:'System 3', key:'D', angle:308, radius:118},
+  {id:'prompt_engineer', label:'Prompt', name:'Prompt Engineer', tier:'System 3', key:'PE', angle:314, radius:70},
+  {id:'major_general', label:'Major General', name:'Major General', tier:'Orchestrator', key:'MG', angle:0, radius:0}
+];
+const TIER_COLOR = {'System 1':'#d4af37', 'System 1.5':'#d4af37', 'System 2':'#7fa88f', 'System 3':'#c9a227'};
+const PRESETS={
+  multi_domain:"Distributed training job (PyTorch FSDP, 8 nodes) fails at epoch 47 with NCCL timeout. Checkpoint sync to OSS spikes 400-600ms during afternoon peak.",
+  infra_only:"Kubernetes autoscaler fails to scale GPU nodes during inference traffic spikes. No ML pipeline involved.",
+  ml_only:"Model drift detection produces false positives after weekly data refresh. No infrastructure issues.",
+  ui_bug:"Frontend shows a blank workspace after POST /api/task. Browser console reports TypeError: Cannot read properties of undefined reading getReader. Backend sometimes returns JSON errors instead of text/event-stream."
+};
+const hero=document.getElementById('hero');
+const workspace=document.getElementById('workspace');
+const taskInput=document.getElementById('taskInput');
+const sendBtn=document.getElementById('sendBtn');
+const taskInputLive=document.getElementById('taskInputLive');
+const sendBtnLive=document.getElementById('sendBtnLive');
+const feed=document.getElementById('feed');
+const demoMode=document.getElementById('demoMode');
+const sessionTitle=document.getElementById('sessionTitle');
+const sessionMeta=document.getElementById('sessionMeta');
+const ringToggleLabel=document.getElementById('ringToggleLabel');
+const statusLabel=document.getElementById('statusLabel');
+const liveDot=document.getElementById('liveDot');
+let activeRunId=null;
+let previousAgentId=null;
+let textByAgent={};
+let activeNodes=0;
+
+function pointFor(agent){
+  const rad = agent.angle*Math.PI/180;
+  return {x:132+Math.sin(rad)*agent.radius, y:132-Math.cos(rad)*agent.radius};
+}
+function agentMeta(id){
+  return AGENTS.find(a=>a.id===id) || {id,name:id||'Agent',tier:'Council',key:'?',label:id||'Agent'};
+}
+function renderRing(){
+  const nodesEl=document.getElementById('ringNodes');
+  nodesEl.innerHTML='';
+  AGENTS.filter(a=>a.id!=='major_general').forEach(a=>{
+    const p=pointFor(a);
+    const n=document.createElement('div');
+    n.className='ring-node';
+    n.id='rn-'+a.id;
+    n.style.left=p.x+'px';
+    n.style.top=p.y+'px';
+    n.style.borderColor=(TIER_COLOR[a.tier]||'#c9a227')+'55';
+    n.textContent=a.label;
+    nodesEl.appendChild(n);
+  });
+}
+function activateRingNode(id, from){
+  const n=document.getElementById('rn-'+id);
+  if(n) {
+    n.classList.add('active');
+    activeNodes=document.querySelectorAll('.ring-node.active').length;
+    ringToggleLabel.textContent='Council active - '+activeNodes+' working';
+  }
+  if(from){
+    const fromAgent=AGENTS.find(x=>x.id===from);
+    const toAgent=AGENTS.find(x=>x.id===id);
+    if(fromAgent&&toAgent&&from!=='major_general'&&id!=='major_general'){
+      const a=pointFor(fromAgent), b=pointFor(toAgent);
+      const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',a.x);line.setAttribute('y1',a.y);
+      line.setAttribute('x2',b.x);line.setAttribute('y2',b.y);
+      document.getElementById('ringLines').appendChild(line);
+    }
+  }
+}
+function resetRing(){
+  document.querySelectorAll('.ring-node').forEach(n=>n.classList.remove('active'));
+  document.getElementById('ringLines').innerHTML='';
+  activeNodes=0;
+  ringToggleLabel.textContent='Council idle';
+}
+renderRing();
+
+document.getElementById('sideToggle').addEventListener('click',()=>{
+  const sidebar=document.getElementById('sidebar');
+  sidebar.classList.toggle('collapsed');
+  document.getElementById('sideToggle').textContent=sidebar.classList.contains('collapsed')?'>':'<';
+});
+document.getElementById('brandHome').addEventListener('click', ()=> location.reload());
+document.getElementById('newTaskBtn').addEventListener('click', ()=> location.reload());
+document.querySelector('[data-view="ring"]').addEventListener('click',()=>document.getElementById('ringPanel').classList.toggle('open'));
+document.querySelector('[data-view="artifacts"]').addEventListener('click',()=>openArtifact('Artifacts','Major General','Artifacts will appear as clickable chips in the final synthesis message.'));
+
+taskInput.addEventListener('input',()=>{ sendBtn.disabled = taskInput.value.trim().length===0; });
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+  taskInput.value=PRESETS[c.dataset.fill] || '';
+  taskInput.dispatchEvent(new Event('input'));
+  taskInput.focus();
+}));
+
+function addUserMessage(text){
+  const wrap=document.createElement('div');
+  wrap.className='msg msg-user';
+  wrap.innerHTML='<div class="msg-user-bubble">'+escapeHtml(text)+'</div>';
+  feed.appendChild(wrap);
+  feed.scrollTop=feed.scrollHeight;
+}
+function addAgentMessage({id,name,tier,initial}){
+  const wrap=document.createElement('div');
+  wrap.className='msg';
+  wrap.dataset.agentId=id;
+  wrap.innerHTML=
+    '<div class="agent-line">'+
+      '<div class="agent-badge '+(id==='major_general'?'mg':'')+'">'+escapeHtml(initial||agentMeta(id).key||'?')+'</div>'+
+      '<div class="agent-body">'+
+        '<div class="agent-name">'+escapeHtml(name||agentMeta(id).name)+' '+(tier?'<span class="tier-tag">'+escapeHtml(tier)+'</span>':'')+'</div>'+
+        '<div class="agent-text thinking"></div>'+
+      '</div>'+
+    '</div>';
+  feed.appendChild(wrap);
+  feed.scrollTop=feed.scrollHeight;
+  return wrap.querySelector('.agent-text');
+}
+function appendChunk(el, chunk){
+  if(!el) return;
+  el.textContent += chunk || '';
+  feed.scrollTop=feed.scrollHeight;
+}
+function streamInto(el, text, speed=14){
+  return new Promise(resolve=>{
+    let i=0;
+    el.classList.add('thinking');
+    const iv=setInterval(()=>{
+      el.textContent += text[i]; i++;
+      feed.scrollTop=feed.scrollHeight;
+      if(i>=text.length){ clearInterval(iv); el.classList.remove('thinking'); resolve(); }
+    }, speed);
+  });
+}
+function ensureAgentText(id, name){
+  if(textByAgent[id]) return textByAgent[id];
+  const meta=agentMeta(id);
+  textByAgent[id]=addAgentMessage({id,name:name||meta.name,tier:meta.tier,initial:meta.key});
+  return textByAgent[id];
+}
+function addArtifactChip(container, title, ownerTag, body){
+  const chip=document.createElement('div');
+  chip.className='artifact-chip';
+  chip.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M13 2v7h7"/></svg> '+escapeHtml(title);
+  chip.addEventListener('click',()=>openArtifact(title, ownerTag, body));
+  container.appendChild(chip);
+}
+function addClarifyCard(container, question, options, onPick){
+  const card=document.createElement('div');
+  card.className='clarify-card';
+  card.innerHTML='<div class="clarify-q">'+escapeHtml(question)+'</div><div class="clarify-opts"></div><div class="clarify-type"><input type="text" placeholder="Type answer..."><button type="button">Send</button></div>';
+  const opts=card.querySelector('.clarify-opts');
+  const disable=()=>card.querySelectorAll('button,input').forEach(control=>control.disabled=true);
+  options.forEach(o=>{
+    const b=document.createElement('button');
+    b.className='clarify-opt'; b.textContent=o;
+    b.addEventListener('click', ()=>{
+      if(String(o).toLowerCase().includes('type')){
+        card.querySelector('input').focus();
+        return;
+      }
+      disable();
+      onPick(o);
+    });
+    opts.appendChild(b);
+  });
+  const input=card.querySelector('input');
+  const send=card.querySelector('.clarify-type button');
+  const submit=()=>{
+    const answer=input.value.trim();
+    if(!answer) return;
+    disable();
+    onPick(answer);
+  };
+  send.addEventListener('click',submit);
+  input.addEventListener('keydown',event=>{if(event.key==='Enter') submit();});
+  container.appendChild(card);
+  feed.scrollTop=feed.scrollHeight;
+}
+const artifactsPanel=document.getElementById('artifactsPanel'), scrim=document.getElementById('scrim');
+function openArtifact(title, owner, body){
+  document.getElementById('artTitle').textContent=title;
+  document.getElementById('artBody').innerHTML='<div class="art-owner">'+escapeHtml(owner||'Major General')+'</div><pre>'+escapeHtml(body||'')+'</pre>';
+  artifactsPanel.classList.add('open'); scrim.classList.add('open');
+}
+document.getElementById('artClose').addEventListener('click', closeArtifact);
+scrim.addEventListener('click', closeArtifact);
+function closeArtifact(){ artifactsPanel.classList.remove('open'); scrim.classList.remove('open'); }
+const ringPanel=document.getElementById('ringPanel');
+document.getElementById('ringToggle').addEventListener('click',()=>ringPanel.classList.toggle('open'));
+
+function setLive(label, live){
+  statusLabel.textContent=label;
+  liveDot.classList.toggle('live', Boolean(live));
+}
+async function postClarification(agentId, answer){
+  try{
+    const response=await fetch('/api/clarify',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({run_id:activeRunId,agent_id:agentId,answer})
+    });
+    const data=await response.json();
+    const mg=ensureAgentText('major_general','Major General');
+    appendChunk(mg, data.ok ? '\nClarification received for '+agentMeta(agentId).name+'.\n' : '\nClarification failed: '+(data.error||'not accepted')+'\n');
+  }catch(error){
+    appendChunk(ensureAgentText('major_general','Major General'),'\nClarification failed: '+error.message+'\n');
+  }
+}
+function handleEvent(event){
+  if(event.type==='heartbeat') return;
+  if(event.run_id) activeRunId=event.run_id;
+  if(event.type==='run_started'){
+    sessionMeta.textContent='Run '+event.run_id.slice(0,8);
+    return;
+  }
+  if(event.type==='status'){
+    setLive(event.message||'Working', true);
+    sessionMeta.textContent=event.message||'Working';
+    return;
+  }
+  if(event.type==='warning'){
+    appendChunk(ensureAgentText('major_general','Major General'),'\nWarning: '+(event.message||'')+'\n');
+    return;
+  }
+  if(event.type==='phase'){
+    sessionMeta.textContent=(event.phase||'Phase')+(event.label?' - '+event.label:'');
+    return;
+  }
+  if(event.type==='agent_switch'){
+    activateRingNode(event.agent_id,event.from_agent_id||previousAgentId);
+    previousAgentId=event.agent_id;
+    return;
+  }
+  if(event.type==='agent_thinking'){
+    const id=event.agent_id||'major_general';
+    appendChunk(ensureAgentText(id,event.agent), event.chunk||'');
+    activateRingNode(id,previousAgentId);
+    return;
+  }
+  if(event.type==='clarification_needed'){
+    const el=ensureAgentText(event.agent_id,event.agent);
+    const msg=el.closest('.msg');
+    addClarifyCard(msg,event.question,event.options||["I'll type it"],answer=>postClarification(event.agent_id,answer));
+    return;
+  }
+  if(event.type==='memory_injected'){
+    const mg=ensureAgentText('major_general','Major General');
+    appendChunk(mg,'\nMemory injected: '+((event.lesson||{}).lesson_id||'lesson')+'.\n');
+    return;
+  }
+  if(event.type==='result'){
+    const data=event.data||{};
+    const mg=ensureAgentText('major_general','Major General');
+    appendChunk(mg,'\nCouncil has converged. Review the attributed artifacts below.\n');
+    const msg=mg.closest('.msg');
+    const artifacts=Array.isArray(data.artifacts)&&data.artifacts.length
+      ? data.artifacts
+      : [{title:'Final Plan',owner:'Major General',body:data.plan||data.final_plan||''}];
+    artifacts.forEach(artifact=>addArtifactChip(msg,artifact.title||'Artifact',artifact.owner||'Major General',artifact.body||''));
+    return;
+  }
+  if(event.type==='error'){
+    appendChunk(ensureAgentText('major_general','Major General'),'\nError: '+(event.message||'Unknown error')+'\n');
+    setLive('Error', false);
+    return;
+  }
+  if(event.type==='done'){
+    document.querySelectorAll('.agent-text.thinking').forEach(el=>el.classList.remove('thinking'));
+    setLive('Idle', false);
+    ringToggleLabel.textContent='Council idle';
+  }
+}
+async function runTask(taskText){
+  try{
+    setLive('Connecting', true);
+    const response=await fetch('/api/task',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({task:taskText,demo:demoMode.checked})
+    });
+    const contentType=response.headers.get('content-type')||'';
+    if(!response.ok||!response.body||!contentType.includes('text/event-stream')){
+      const fallback=response.clone();
+      let message='Request failed.';
+      try{
+        const data=await response.json();
+        message=data.error||data.detail||message;
+      }catch(error){
+        try{message=await fallback.text();}catch(inner){}
+      }
+      throw new Error(message);
+    }
+    const reader=response.body.getReader();
+    const decoder=new TextDecoder();
+    let buffer='';
+    while(true){
+      const {done,value}=await reader.read();
+      if(done) break;
+      buffer += decoder.decode(value,{stream:true});
+      const frames=buffer.split('\n\n');
+      buffer=frames.pop()||'';
+      for(const frame of frames){
+        const line=frame.trim();
+        if(!line.startsWith('data:')) continue;
+        const payload=line.slice(5).trim();
+        if(!payload) continue;
+        try{handleEvent(JSON.parse(payload));}catch(error){}
+      }
+    }
+    if(buffer.trim()){
+      try{handleEvent(JSON.parse(buffer.trim().replace(/^data:\s*/,'')));}catch(error){}
+    }
+  }catch(error){
+    appendChunk(ensureAgentText('major_general','Major General'),'\nError: '+error.message+'\n');
+    setLive('Error', false);
+  }
+}
+function startSession(taskText){
+  hero.classList.add('hidden');
+  workspace.classList.add('live');
+  feed.innerHTML='';
+  textByAgent={};
+  activeRunId=null;
+  previousAgentId=null;
+  resetRing();
+  addUserMessage(taskText);
+  sessionTitle.textContent=taskText.length>78?taskText.slice(0,75)+'...':taskText;
+  sessionMeta.textContent='Session starting';
+  runTask(taskText);
+}
+sendBtn.addEventListener('click', ()=>{ if(taskInput.value.trim()) startSession(taskInput.value.trim()); });
+taskInput.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && !e.shiftKey){
+    e.preventDefault();
+    if(taskInput.value.trim()) startSession(taskInput.value.trim());
+  }
+});
+sendBtnLive.addEventListener('click',()=>{
+  const value=taskInputLive.value.trim();
+  if(!value) return;
+  taskInputLive.value='';
+  startSession(value);
+});
+taskInputLive.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && !e.shiftKey){
+    e.preventDefault();
+    if(taskInputLive.value.trim()) startSession(taskInputLive.value.trim());
+  }
+});
+function escapeHtml(s){return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+</script>
+</body>
+</html>
